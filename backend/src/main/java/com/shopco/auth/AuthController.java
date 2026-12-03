@@ -42,4 +42,13 @@ public class AuthController {
         UUID userId = (UUID) authentication.getPrincipal();
         return ResponseEntity.ok(authService.updateProfile(userId, request));
     }
+
+    @PutMapping("/me/credentials")
+    public ResponseEntity<AuthResponse> updateCredentials(
+            @Valid @RequestBody UpdateCredentialsRequest request,
+            Authentication authentication
+    ) {
+        UUID userId = (UUID) authentication.getPrincipal();
+        return ResponseEntity.ok(authService.updateCredentials(userId, request));
+    }
 }

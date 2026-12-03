@@ -18,6 +18,14 @@ export function ProfileView() {
   const [saved, setSaved] = useState(false);
   const [loadingUser, setLoadingUser] = useState(true);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [credForm, setCredForm] = useState({
+    currentPassword: "",
+    newEmail: "",
+    newPassword: "",
+  });
+  const [credError, setCredError] = useState<string | null>(null);
+  const [credSaved, setCredSaved] = useState(false);
+  const [confirmCredUpdate, setConfirmCredUpdate] = useState(false);
   const { orders, sendMessage } = useSharedOrders();
 
   const [form, setForm] = useState({
@@ -49,6 +57,34 @@ export function ProfileView() {
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/");
     router.refresh();
+  };
+
+  const handleUpdateCredentials = async () => {
+    setConfirmCredUpdate(false);
+    setCredError(null);
+    setCredSaved(false);
+    const res = await fetch("/api/auth/credentials", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        currentPassword: credForm.currentPassword,
+        newEmail: credForm.newEmail.trim() || undefined,
+        newPassword: credForm.newPassword || undefined,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setCredError(
+        data.message || data.error || `Failed to update credentials (${res.status})`
+      );
+      return;
+    }
+    if (data.user?.email) {
+      setForm((prev) => ({ ...prev, email: data.user.email }));
+    }
+    setCredForm({ currentPassword: "", newEmail: "", newPassword: "" });
+    setCredSaved(true);
+    setTimeout(() => setCredSaved(false), 3000);
   };
 
   const initials = form.name
@@ -147,6 +183,7 @@ export function ProfileView() {
       {/* Right Content */}
       <div className="lg:col-span-8 rounded-[20px] border border-black/10 bg-white p-6 sm:p-8">
         {activeTab === "profile" ? (
+          <>
           <form onSubmit={handleSave} className="space-y-5">
             <h2 className="text-xl sm:text-2xl font-bold text-black">
               Personal Information
@@ -218,6 +255,95 @@ export function ProfileView() {
               )}
             </div>
           </form>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setCredError(null);
+              if (!credForm.currentPassword) {
+                setCredError("Current password is required");
+                return;
+              }
+              if (!credForm.newEmail.trim() && !credForm.newPassword) {
+                setCredError("Enter a new email or new password");
+                return;
+              }
+              setConfirmCredUpdate(true);
+            }}
+            className="rounded-[20px] border border-black/10 bg-white p-6 sm:p-8 space-y-5 mt-6"
+          >
+            <h2 className="text-xl font-bold text-black">
+              Change Email &amp; Password
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-medium text-black mb-1.5">
+                  Current Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={credForm.currentPassword}
+                  onChange={(e) =>
+                    setCredForm({ ...credForm, currentPassword: e.target.value })
+                  }
+                  placeholder="Enter current password"
+                  className="w-full rounded-lg border border-black/20 px-4 py-2.5 text-sm focus:border-black focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-black mb-1.5">
+                  New Email (optional)
+                </label>
+                <input
+                  type="email"
+                  value={credForm.newEmail}
+                  onChange={(e) =>
+                    setCredForm({ ...credForm, newEmail: e.target.value })
+                  }
+                  placeholder={form.email || "new@email.com"}
+                  className="w-full rounded-lg border border-black/20 px-4 py-2.5 text-sm focus:border-black focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-black mb-1.5">
+                  New Password (optional)
+                </label>
+                <input
+                  type="password"
+                  minLength={6}
+                  value={credForm.newPassword}
+                  onChange={(e) =>
+                    setCredForm({ ...credForm, newPassword: e.target.value })
+                  }
+                  placeholder="Min 6 characters"
+                  className="w-full rounded-lg border border-black/20 px-4 py-2.5 text-sm focus:border-black focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {credError && (
+              <p className="text-sm text-red-600 font-medium">{credError}</p>
+            )}
+
+            <div className="pt-2 flex items-center gap-4">
+              <button
+                type="submit"
+                className="px-8 py-3 rounded-full bg-black text-white text-sm font-medium hover:bg-black/85 transition-colors cursor-pointer"
+              >
+                Update Credentials
+              </button>
+              {credSaved && (
+                <span className="text-sm text-accent-verified font-medium">
+                  Credentials updated!
+                </span>
+              )}
+            </div>
+          </form>
+          </>
         ) : (
           <div className="space-y-5">
             <h2 className="text-xl sm:text-2xl font-bold text-black">
@@ -270,6 +396,16 @@ export function ProfileView() {
         confirmLabel="Sign Out"
         onConfirm={handleLogout}
         onCancel={() => setConfirmSignOut(false)}
+      />
+
+      <ConfirmModal
+        open={confirmCredUpdate}
+        title="Update Email & Password"
+        description="Are you sure you want to update your login credentials?"
+        confirmLabel="Update"
+        destructive={false}
+        onConfirm={handleUpdateCredentials}
+        onCancel={() => setConfirmCredUpdate(false)}
       />
     </div>
   );

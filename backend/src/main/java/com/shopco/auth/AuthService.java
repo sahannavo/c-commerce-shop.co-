@@ -57,4 +57,30 @@ public class AuthService {
         user.setAddress(req.address() != null ? req.address().trim() : null);
         return UserProfileResponse.from(userRepository.save(user));
     }
+
+    public AuthResponse updateCredentials(UUID userId, UpdateCredentialsRequest req) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!passwordEncoder.matches(req.currentPassword(), user.getPasswordHash())) {
+            throw new IllegalArgumentException("Current password is incorrect");
+        }
+
+        if (req.newEmail() != null && !req.newEmail().isBlank()) {
+            String normalizedEmail = req.newEmail().trim().toLowerCase();
+            if (!normalizedEmail.equalsIgnoreCase(user.getEmail())
+                    && userRepository.existsByEmail(normalizedEmail)) {
+                throw new IllegalArgumentException("Email is already in use");
+            }
+            user.setEmail(normalizedEmail);
+        }
+
+        if (req.newPassword() != null && !req.newPassword().isBlank()) {
+            user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
+        }
+
+        User saved = userRepository.save(user);
+        String token = jwtService.generateToken(saved);
+        return new AuthResponse(token, UserProfileResponse.from(saved));
+    }
 }

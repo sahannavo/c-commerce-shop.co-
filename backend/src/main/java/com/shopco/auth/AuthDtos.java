@@ -61,4 +61,15 @@ public class AuthDtos {
             String token,
             UserProfileResponse user
     ) {}
+
+    public record UpdateCredentialsRequest(
+            @NotBlank(message = "Current password is required")
+            String currentPassword,
+
+            @Email(message = "Invalid email format")
+            String newEmail,
+
+            @Size(min = 6, message = "New password must be at least 6 characters")
+            String newPassword
+    ) {}
 }
