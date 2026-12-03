@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import type { Product } from "@/features/catalog/types";
 import {
   useSharedOrders,
@@ -43,6 +43,9 @@ export function AdminDashboard() {
     orderId: string;
     status: OrderStatus;
   } | null>(null);
+  const [openStatusOrderId, setOpenStatusOrderId] = useState<string | null>(
+    null
+  );
 
   const handleDeleteProduct = async (id: string) => {
     const target = products.find((p) => p.id === id);
@@ -417,23 +420,67 @@ export function AdminDashboard() {
                     <span className="font-bold text-black tabular-nums">
                       ${order.total}
                     </span>
-                    <select
-                      value={order.status}
-                      onChange={(e) =>
-                        setPendingStatusChange({
-                          orderId: order.id,
-                          status: e.target.value as OrderStatus,
-                        })
-                      }
-                      aria-label={`Order ${order.id} status`}
-                      className="rounded-full bg-surface-muted px-4 py-2 text-xs sm:text-sm font-medium text-black focus:outline-none cursor-pointer"
-                    >
-                      <option value="Pending">Pending</option>
-                      <option value="Packing">Packing</option>
-                      <option value="Shipped">Shipped</option>
-                      <option value="Delivered">Delivered</option>
-                      <option value="Cancelled">Cancelled</option>
-                    </select>
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenStatusOrderId((prev) =>
+                            prev === order.id ? null : order.id
+                          )
+                        }
+                        onBlur={() =>
+                          setTimeout(() => setOpenStatusOrderId(null), 150)
+                        }
+                        aria-label={`Order ${order.id} status`}
+                        aria-expanded={openStatusOrderId === order.id}
+                        className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-surface-muted px-4 py-1.5 text-xs sm:text-sm font-medium text-black hover:border-black/40 transition-colors cursor-pointer"
+                      >
+                        <span>{order.status}</span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 text-black transition-transform ${
+                            openStatusOrderId === order.id ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+
+                      {openStatusOrderId === order.id && (
+                        <div className="absolute right-0 mt-2 w-40 rounded-2xl border border-black/10 bg-white p-1.5 shadow-lg z-30">
+                          {(
+                            [
+                              "Pending",
+                              "Packing",
+                              "Shipped",
+                              "Delivered",
+                              "Cancelled",
+                            ] as OrderStatus[]
+                          ).map((st) => (
+                            <button
+                              key={st}
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                setOpenStatusOrderId(null);
+                                if (st !== order.status) {
+                                  setPendingStatusChange({
+                                    orderId: order.id,
+                                    status: st,
+                                  });
+                                }
+                              }}
+                              className={`w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm transition-colors cursor-pointer ${
+                                order.status === st
+                                  ? "bg-black text-white font-medium"
+                                  : st === "Cancelled"
+                                  ? "text-red-600 hover:bg-red-50"
+                                  : "text-black/75 hover:bg-black/5 hover:text-black"
+                              }`}
+                            >
+                              {st}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
 
