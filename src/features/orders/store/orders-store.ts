@@ -19,6 +19,8 @@ export interface OrderMessage {
 export interface SharedOrder {
   id: string;
   customer: string;
+  phone?: string;
+  address?: string;
   items: string;
   total: number;
   date: string;

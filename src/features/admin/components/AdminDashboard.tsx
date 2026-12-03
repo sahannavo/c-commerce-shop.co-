@@ -7,6 +7,7 @@ import type { Product } from "@/features/catalog/types";
 import {
   useSharedOrders,
   type OrderStatus,
+  type SharedOrder,
 } from "@/features/orders/store/orders-store";
 import { OrderTrackerAndChat } from "@/features/orders/components/OrderTrackerAndChat";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
@@ -46,6 +47,44 @@ export function AdminDashboard() {
   const [openStatusOrderId, setOpenStatusOrderId] = useState<string | null>(
     null
   );
+  const [confirmSeed, setConfirmSeed] = useState(false);
+  const [seeding, setSeeding] = useState(false);
+  const [selectedOrderDetails, setSelectedOrderDetails] =
+    useState<SharedOrder | null>(null);
+
+  const handleSeedProducts = async () => {
+    setConfirmSeed(false);
+    setSeeding(true);
+    const demoProducts = [
+      { title: "Gradient Graphic T-shirt", price: 145, discountPercent: 0, category: "t-shirts", dressStyle: "casual", imageUrl: "/images/products/gradient-graphic-t-shirt.png" },
+      { title: "Polo with Tipping Details", price: 180, discountPercent: 0, category: "shirts", dressStyle: "casual", imageUrl: "/images/products/polo-with-tipping-details.png" },
+      { title: "Black Striped T-shirt", price: 120, discountPercent: 30, category: "t-shirts", dressStyle: "casual", imageUrl: "/images/products/black-striped-t-shirt.png" },
+      { title: "Skinny Fit Jeans", price: 240, discountPercent: 20, category: "jeans", dressStyle: "casual", imageUrl: "/images/products/skinny-fit-jeans.png" },
+      { title: "Checkered Shirt", price: 180, discountPercent: 0, category: "shirts", dressStyle: "casual", imageUrl: "/images/products/checkered-shirt.png" },
+      { title: "Sleeve Striped T-shirt", price: 130, discountPercent: 30, category: "t-shirts", dressStyle: "casual", imageUrl: "/images/products/sleeve-striped-t-shirt.png" },
+      { title: "Vertical Striped Shirt", price: 212, discountPercent: 20, category: "shirts", dressStyle: "formal", imageUrl: "/images/products/vertical-striped-shirt.png" },
+      { title: "Courage Graphic T-shirt", price: 145, discountPercent: 0, category: "t-shirts", dressStyle: "casual", imageUrl: "/images/products/courage-graphic-t-shirt.png" },
+      { title: "Loose Fit Bermuda Shorts", price: 80, discountPercent: 0, category: "shorts", dressStyle: "casual", imageUrl: "/images/products/loose-fit-bermuda-shorts.png" },
+    ];
+    try {
+      const created: Product[] = [];
+      for (const item of demoProducts) {
+        const res = await fetch("/api/products", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item),
+        });
+        if (res.ok) {
+          created.push((await res.json()) as Product);
+        }
+      }
+      if (created.length > 0) {
+        setProducts((prev) => [...created, ...prev]);
+      }
+    } finally {
+      setSeeding(false);
+    }
+  };
 
   const handleDeleteProduct = async (id: string) => {
     const target = products.find((p) => p.id === id);
@@ -153,14 +192,24 @@ export function AdminDashboard() {
             <h2 className="text-lg sm:text-xl font-bold text-black">
               Posted Products ({products.length})
             </h2>
-            <button
-              type="button"
-              onClick={() => setActiveTab("post")}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-black text-white text-xs sm:text-sm font-medium hover:bg-black/85 transition-colors cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Post Product</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={seeding}
+                onClick={() => setConfirmSeed(true)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-black/15 text-black text-xs sm:text-sm font-medium hover:bg-black/5 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {seeding ? "Seeding..." : "Seed Demo Products"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("post")}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-black text-white text-xs sm:text-sm font-medium hover:bg-black/85 transition-colors cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Post Product</span>
+              </button>
+            </div>
           </div>
 
           <div className="divide-y divide-black/10">
@@ -414,9 +463,23 @@ export function AdminDashboard() {
                       </span>
                     </div>
                     <p className="text-sm text-black/60">{order.items}</p>
+                    {(order.phone || order.address) && (
+                      <p className="text-xs text-black/55">
+                        {order.phone && <span>Phone: {order.phone}</span>}
+                        {order.phone && order.address && <span> &middot; </span>}
+                        {order.address && <span>Address: {order.address}</span>}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-4 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedOrderDetails(order)}
+                      className="rounded-full border border-black/15 px-3.5 py-1.5 text-xs sm:text-sm font-medium text-black hover:bg-black/5 transition-colors cursor-pointer"
+                    >
+                      Details
+                    </button>
                     <span className="font-bold text-black tabular-nums">
                       ${order.total}
                     </span>
@@ -528,6 +591,87 @@ export function AdminDashboard() {
         }}
         onCancel={() => setPendingStatusChange(null)}
       />
+      <ConfirmModal
+        open={confirmSeed}
+        title="Seed Demo Products"
+        description="Do you want to add 9 sample products to your store?"
+        confirmLabel="Seed Products"
+        destructive={false}
+        onConfirm={handleSeedProducts}
+        onCancel={() => setConfirmSeed(false)}
+      />
+
+      {selectedOrderDetails && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4"
+          onClick={() => setSelectedOrderDetails(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-black/10 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-black">
+                Order {selectedOrderDetails.id}
+              </h3>
+              <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-black">
+                {selectedOrderDetails.status}
+              </span>
+            </div>
+
+            <div className="space-y-2.5 text-sm border-t border-b border-black/10 py-4">
+              <div className="flex justify-between gap-4">
+                <span className="text-black/55">Customer</span>
+                <span className="font-medium text-black text-right">
+                  {selectedOrderDetails.customer}
+                </span>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-black/55">Phone</span>
+                <span className="font-medium text-black text-right">
+                  {selectedOrderDetails.phone || "Not provided"}
+                </span>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-black/55">Address</span>
+                <span className="font-medium text-black text-right max-w-[240px]">
+                  {selectedOrderDetails.address || "Not provided"}
+                </span>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-black/55">Date</span>
+                <span className="font-medium text-black text-right">
+                  {selectedOrderDetails.date}
+                </span>
+              </div>
+              <div className="pt-1">
+                <span className="text-black/55 block mb-1">Items</span>
+                <p className="font-medium text-black">
+                  {selectedOrderDetails.items}
+                </p>
+              </div>
+              <div className="flex justify-between gap-4 pt-1">
+                <span className="text-black/55">Total</span>
+                <span className="font-bold text-black tabular-nums">
+                  ${selectedOrderDetails.total}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSelectedOrderDetails(null)}
+                className="px-5 py-2.5 rounded-full bg-black text-white text-sm font-medium hover:bg-black/85 transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

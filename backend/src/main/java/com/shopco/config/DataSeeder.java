@@ -142,10 +142,6 @@ public class DataSeeder implements CommandLineRunner {
                         .build()
         );
 
-        for (Product product : seedProducts) {
-            if (!productRepository.existsBySlug(product.getSlug())) {
-                productRepository.save(product);
-            }
-        }
+        // Seed products disabled so deleted products are not re-inserted on restart.
     }
 }
