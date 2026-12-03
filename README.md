@@ -110,6 +110,16 @@ erDiagram
 | `POST` | `/api/upload` | Next.js Route | Upload an image to `public/images/uploads/` and return `{ url }` |
 | `DELETE` | `/api/upload` | Next.js Route | Delete an uploaded image file by `{ url }` |
 
+### Postman API Tests
+
+| `GET /api/v1/auth/me` | `GET /api/v1/products` |
+| :---: | :---: |
+| ![Postman Auth Me](docs/screenshots/postman-auth-me.png) | ![Postman Get Products](docs/screenshots/postman-get-products.png) |
+
+| `POST /api/v1/products` |
+| :---: |
+| ![Postman Post Product](docs/screenshots/postman-post-product.png) |
+
 ---
 
 ## Key Features
