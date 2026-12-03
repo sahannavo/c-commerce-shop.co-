@@ -69,6 +69,17 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
+## Seller Credentials (Seeded)
+
+Use these credentials to sign in as the store seller and access `/admin`:
+
+- **Email**: `seller@shop.co`
+- **Password**: `password123`
+
+> You can change the seller email and password anytime from `/profile` → **Change Email & Password**.
+
+---
+
 ## Project Structure
 
 ```text
