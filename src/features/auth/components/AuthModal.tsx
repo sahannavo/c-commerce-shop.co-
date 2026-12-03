@@ -12,20 +12,49 @@ export function AuthModal() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [resetSent, setResetSent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     if (mode === "forgot") {
       setResetSent(true);
       return;
     }
-    closeAuthModal();
+
+    setLoading(true);
+    try {
+      const endpoint =
+        mode === "login" ? "/api/auth/login" : "/api/auth/register";
+      const payload =
+        mode === "login" ? { email, password } : { name, email, password };
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.message ?? "Authentication failed");
+        return;
+      }
+
+      closeAuthModal();
+    } catch {
+      setError("Unable to connect to server");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const switchMode = (next: "login" | "signup" | "forgot") => {
     setResetSent(false);
+    setError(null);
     setMode(next);
   };
 
@@ -205,15 +234,24 @@ export function AuthModal() {
                     </div>
                   )}
 
+                  {error && (
+                    <p className="text-xs text-accent-discount font-medium">
+                      {error}
+                    </p>
+                  )}
+
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-lg bg-black text-white text-sm font-medium hover:bg-black/85 transition-colors cursor-pointer"
+                    disabled={loading}
+                    className="w-full py-3 rounded-lg bg-black text-white text-sm font-medium hover:bg-black/85 transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    {mode === "login"
-                      ? "Sign in"
-                      : mode === "signup"
-                        ? "Sign Up"
-                        : "Send Reset Link"}
+                    {loading
+                      ? "Please wait..."
+                      : mode === "login"
+                        ? "Sign in"
+                        : mode === "signup"
+                          ? "Sign Up"
+                          : "Send Reset Link"}
                   </button>
                 </form>
 
