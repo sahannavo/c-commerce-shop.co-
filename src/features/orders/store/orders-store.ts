@@ -21,6 +21,7 @@ export interface SharedOrder {
   customer: string;
   phone?: string;
   address?: string;
+  productSlug?: string;
   items: string;
   total: number;
   date: string;

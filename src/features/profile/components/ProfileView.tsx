@@ -379,6 +379,14 @@ export function ProfileView() {
                     status={order.status}
                     messages={order.messages}
                     viewerRole={role}
+                    productSlug={
+                      order.productSlug ||
+                      order.items
+                        .split(" (")[0]
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, "-")
+                        .replace(/(^-|-$)/g, "")
+                    }
                     onSendMessage={(id, text) =>
                       sendMessage(id, role, text)
                     }

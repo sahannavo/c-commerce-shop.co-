@@ -39,6 +39,7 @@ export function CheckoutView() {
       customer: customerName.trim() || "Customer",
       phone: customerPhone.trim() || undefined,
       address: customerAddress.trim() || undefined,
+      productSlug: items[0]?.slug,
       items: itemsSummary,
       total,
       date: new Date().toLocaleDateString("en-US", {

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { MessageSquare, Send } from "lucide-react";
+import Link from "next/link";
+import { MessageSquare, Send, Star } from "lucide-react";
 import type { OrderMessage, OrderStatus } from "../store/orders-store";
 
 const STEPS: OrderStatus[] = ["Pending", "Packing", "Shipped", "Delivered"];
@@ -11,6 +12,7 @@ interface OrderTrackerAndChatProps {
   status: OrderStatus;
   messages: OrderMessage[];
   viewerRole: "CUSTOMER" | "SELLER";
+  productSlug?: string;
   onSendMessage: (orderId: string, text: string) => void;
 }
 
@@ -19,6 +21,7 @@ export function OrderTrackerAndChat({
   status,
   messages,
   viewerRole,
+  productSlug,
   onSendMessage,
 }: OrderTrackerAndChatProps) {
   const [chatOpen, setChatOpen] = useState(false);
@@ -65,17 +68,33 @@ export function OrderTrackerAndChat({
       )}
 
       {/* Toggle Chat */}
-      <button
-        type="button"
-        onClick={() => setChatOpen((prev) => !prev)}
-        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-black/70 hover:text-black transition-colors cursor-pointer"
-      >
-        <MessageSquare className="w-4 h-4" />
-        <span>
-          {viewerRole === "CUSTOMER" ? "Message Seller" : "Message Customer"}
-          {messages.length > 0 ? ` (${messages.length})` : ""}
-        </span>
-      </button>
+      <div className="flex flex-wrap items-center gap-4">
+        <button
+          type="button"
+          onClick={() => setChatOpen((prev) => !prev)}
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-black/70 hover:text-black transition-colors cursor-pointer"
+        >
+          <MessageSquare className="w-4 h-4" />
+          <span>
+            {viewerRole === "CUSTOMER" ? "Message Seller" : "Message Customer"}
+            {messages.length > 0 ? ` (${messages.length})` : ""}
+          </span>
+        </button>
+
+        {viewerRole === "CUSTOMER" && status === "Delivered" && (
+          <Link
+            href={
+              productSlug
+                ? `/products/${productSlug}#reviews`
+                : "/shop"
+            }
+            className="inline-flex items-center gap-1.5 rounded-full bg-black px-3.5 py-1.5 text-xs font-medium text-white hover:bg-black/85 transition-colors"
+          >
+            <Star className="w-3.5 h-3.5" />
+            <span>Write a Review</span>
+          </Link>
+        )}
+      </div>
 
       {/* Chat Thread */}
       {chatOpen && (

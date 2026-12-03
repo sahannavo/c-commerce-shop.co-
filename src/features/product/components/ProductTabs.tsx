@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSharedOrders } from "@/features/orders/store/orders-store";
 import {
   Check,
   ChevronDown,
@@ -20,11 +21,31 @@ interface ProductTabsProps {
 }
 
 export function ProductTabs({ product }: ProductTabsProps) {
+  const { orders } = useSharedOrders();
+  const canReview = orders.some(
+    (o) =>
+      o.status === "Delivered" &&
+      (o.productSlug === product.slug ||
+        o.items.toLowerCase().includes(product.title.toLowerCase()))
+  );
   const [activeTab, setActiveTab] = useState<TabKey>("reviews");
   const [sortBy, setSortBy] = useState<"latest" | "highest">("latest");
   const [visibleCount, setVisibleCount] = useState(6);
   const [reviews, setReviews] = useState<CustomerReview[]>(product.reviews);
   const [reviewCount, setReviewCount] = useState(product.reviewCount);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(`shopco_reviews_${product.id}`);
+      if (raw) {
+        const saved = JSON.parse(raw) as CustomerReview[];
+        setReviews(saved);
+        setReviewCount(saved.length);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [product.id]);
   const [modalOpen, setModalOpen] = useState(false);
   const [draftAuthor, setDraftAuthor] = useState("");
   const [draftRating, setDraftRating] = useState(5);
@@ -49,8 +70,17 @@ export function ProductTabs({ product }: ProductTabsProps) {
         year: "numeric",
       })}`,
     };
-    setReviews((prev) => [newReview, ...prev]);
-    setReviewCount((c) => c + 1);
+    const nextReviews = [newReview, ...reviews];
+    setReviews(nextReviews);
+    setReviewCount(nextReviews.length);
+    try {
+      window.localStorage.setItem(
+        `shopco_reviews_${product.id}`,
+        JSON.stringify(nextReviews)
+      );
+    } catch {
+      // ignore storage errors
+    }
     setDraftAuthor("");
     setDraftRating(5);
     setDraftComment("");
@@ -138,13 +168,15 @@ export function ProductTabs({ product }: ProductTabsProps) {
                   <ChevronDown className="w-4 h-4 text-black absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(true)}
-                  className="px-5 sm:px-7 py-2.5 sm:py-3 rounded-full bg-black text-white text-sm sm:text-base font-medium hover:bg-black/85 transition-colors cursor-pointer"
-                >
-                  Write a Review
-                </button>
+                {canReview && (
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(true)}
+                    className="px-5 sm:px-7 py-2.5 sm:py-3 rounded-full bg-black text-white text-sm sm:text-base font-medium hover:bg-black/85 transition-colors cursor-pointer"
+                  >
+                    Write a Review
+                  </button>
+                )}
               </div>
             </div>
 
