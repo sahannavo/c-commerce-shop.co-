@@ -45,7 +45,7 @@ export function DressStyleBento() {
             <Link
               key={style.name}
               href={style.href}
-              className={`group relative h-[190px] sm:h-[289px] rounded-[20px] bg-white overflow-hidden ${style.colSpan}`}
+              className={`group relative h-[190px] sm:h-[289px] rounded-[20px] bg-white overflow-hidden transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl ${style.colSpan}`}
             >
               <Image
                 src={style.imageUrl}

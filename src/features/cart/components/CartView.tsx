@@ -240,7 +240,7 @@ export function CartView() {
         {/* Checkout CTA */}
         <Link
           href="/checkout"
-          className="w-full py-4 rounded-full bg-black text-white text-sm sm:text-base font-medium flex items-center justify-center gap-2.5 hover:bg-black/85 transition-colors"
+          className="w-full py-4 rounded-full bg-black text-white text-sm sm:text-base font-medium flex items-center justify-center gap-2.5 hover:bg-neutral-800 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
         >
           <span>Go to Checkout</span>
           <ArrowRight className="w-5 h-5" />

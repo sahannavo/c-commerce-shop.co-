@@ -32,7 +32,7 @@ export function ProductShowcase({
       <div className="mt-8 sm:mt-10 flex justify-center">
         <Link
           href={viewAllHref}
-          className="inline-flex items-center justify-center w-full sm:w-auto px-14 py-3.5 rounded-full border border-black/15 text-sm sm:text-base font-medium text-black hover:bg-black hover:text-white transition-colors"
+          className="inline-flex items-center justify-center w-full sm:w-auto px-14 py-3.5 rounded-full border border-black/15 text-sm sm:text-base font-medium text-black hover:bg-black hover:text-white hover:scale-[1.03] active:scale-[0.98] transition-all duration-200"
         >
           View All
         </Link>

@@ -14,7 +14,7 @@ export function ProductCard({ product }: ProductCardProps) {
       href={`/products/${product.slug}`}
       className="group block space-y-3 focus:outline-none"
     >
-      <div className="relative aspect-square w-full overflow-hidden rounded-[20px] bg-surface-card">
+      <div className="relative aspect-square w-full overflow-hidden rounded-[20px] bg-surface-card transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-xl">
         <Image
           src={product.imageUrl}
           alt={product.title}

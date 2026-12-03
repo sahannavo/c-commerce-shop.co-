@@ -77,7 +77,7 @@ export function HeroSection() {
           <div>
             <Link
               href="/shop"
-              className="inline-flex items-center justify-center w-full sm:w-auto px-14 py-4 rounded-full bg-black text-white text-base font-medium hover:bg-black/85 transition-colors"
+              className="inline-flex items-center justify-center w-full sm:w-auto px-14 py-4 rounded-full bg-black text-white text-base font-medium hover:bg-neutral-800 hover:scale-[1.03] active:scale-[0.98] transition-all duration-200"
             >
               Shop Now
             </Link>

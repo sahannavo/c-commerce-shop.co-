@@ -104,7 +104,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
         <button
           type="button"
           onClick={handleAddToCart}
-          className="flex-1 py-3.5 sm:py-4 px-8 rounded-full bg-black text-white text-sm sm:text-base font-medium hover:bg-black/85 transition-colors cursor-pointer"
+          className="flex-1 py-3.5 sm:py-4 px-8 rounded-full bg-black text-white text-sm sm:text-base font-medium hover:bg-neutral-800 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer"
         >
           Add to Cart
         </button>

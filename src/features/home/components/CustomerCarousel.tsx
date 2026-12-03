@@ -56,7 +56,7 @@ export function CustomerCarousel({ reviews }: CustomerCarouselProps) {
         {reviews.map((review) => (
           <article
             key={review.id}
-            className="min-w-[300px] sm:min-w-[380px] lg:min-w-[400px] snap-start rounded-[20px] border border-black/10 bg-white p-6 sm:p-7 space-y-3.5"
+            className="min-w-[300px] sm:min-w-[380px] lg:min-w-[400px] snap-start rounded-[20px] border border-black/10 bg-white p-6 sm:p-7 space-y-3.5 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
           >
             <RatingStars rating={review.rating} showValue={false} size="md" />
 
