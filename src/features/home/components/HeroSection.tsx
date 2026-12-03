@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { TextReveal } from "@/components/ui/TextReveal";
 import { CountUp } from "@/components/ui/CountUp";
+import { Parallax } from "@/components/ui/Parallax";
 
 const STATS = [
   { end: 200, suffix: "+", label: "International Brands" },
@@ -31,16 +32,28 @@ export function HeroSection() {
     <section className="relative bg-surface-hero overflow-hidden">
       {/* Desktop Full-Bleed Background Image */}
       <div className="hidden lg:block absolute inset-0 pointer-events-none">
-        <Image
-          src="/images/hero-bg.jpg"
-          alt="Fashion models wearing stylish modern outfits"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-right"
-        />
-        <Sparkle className="w-20 h-20 text-black absolute top-16 right-16" />
-        <Sparkle className="w-12 h-12 text-black absolute top-1/2 left-[52%] -translate-y-1/2" />
+        <Parallax speed={0.18} className="absolute inset-0">
+          <Image
+            src="/images/hero-bg.jpg"
+            alt="Fashion models wearing stylish modern outfits"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-right"
+          />
+        </Parallax>
+        <Parallax
+          speed={-0.25}
+          className="absolute top-16 right-16 pointer-events-none"
+        >
+          <Sparkle className="w-20 h-20 text-black" />
+        </Parallax>
+        <Parallax
+          speed={-0.15}
+          className="absolute top-1/2 left-[52%] -translate-y-1/2 pointer-events-none"
+        >
+          <Sparkle className="w-12 h-12 text-black" />
+        </Parallax>
       </div>
 
       <div className="relative z-10 max-w-[1240px] mx-auto px-4 sm:px-6 pt-10 lg:pt-0 grid grid-cols-1 lg:grid-cols-2 items-center gap-8">
