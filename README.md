@@ -31,8 +31,8 @@ A modern, single-seller e-commerce platform built with **Next.js 15 (App Router)
 - **Order Tracking & Chat**: Track order progress (`Pending` → `Packing` → `Shipped` → `Delivered`) and message the seller directly from `/profile`.
 
 ### Seller Dashboard (`/admin`)
-- **Product Management**: Create products with a drag-and-drop **Image Upload Portal** (`public/images/uploads/`), view live inventory, and delete products (automatically removes uploaded image files from disk) with confirmation modals.
-- **Order Management**: View incoming customer orders, update order statuses with confirmation popups, and reply to customers in real time.
+- **Product Management**: Create products with a drag-and-drop **Image Upload Portal** (`public/images/uploads/`), optionally seed 9 demo products via the **Seed Demo Products** confirmation popup, view live inventory, and delete products (automatically removes uploaded image files from disk) with confirmation modals.
+- **Order Management**: View incoming customer orders, inspect full customer & shipping details (phone, address, items, total) via the **Details** popup, update order statuses with confirmation popups, and reply to customers in real time.
 - **Account Security**: Update seller email and password from `/profile` → **Change Email & Password**.
 
 ---
