@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { CheckCircle2, Eye, EyeOff, X } from "lucide-react";
 import { useAuthModal } from "../context/AuthModalContext";
 
 export function AuthModal() {
+  const router = useRouter();
   const { isOpen, mode, closeAuthModal, setMode } = useAuthModal();
   const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState("");
@@ -45,6 +47,8 @@ export function AuthModal() {
       }
 
       closeAuthModal();
+      router.push("/profile");
+      router.refresh();
     } catch {
       setError("Unable to connect to server");
     } finally {

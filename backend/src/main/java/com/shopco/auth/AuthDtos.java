@@ -50,6 +50,13 @@ public class AuthDtos {
         }
     }
 
+    public record UpdateProfileRequest(
+            @NotBlank(message = "Name is required")
+            String name,
+            String phone,
+            String address
+    ) {}
+
     public record AuthResponse(
             String token,
             UserProfileResponse user

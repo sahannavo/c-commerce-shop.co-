@@ -33,4 +33,13 @@ public class AuthController {
         UUID userId = (UUID) authentication.getPrincipal();
         return ResponseEntity.ok(authService.getProfile(userId));
     }
+
+    @PutMapping("/me")
+    public ResponseEntity<UserProfileResponse> updateMe(
+            @Valid @RequestBody UpdateProfileRequest request,
+            Authentication authentication
+    ) {
+        UUID userId = (UUID) authentication.getPrincipal();
+        return ResponseEntity.ok(authService.updateProfile(userId, request));
+    }
 }

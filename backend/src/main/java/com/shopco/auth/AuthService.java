@@ -48,4 +48,13 @@ public class AuthService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
         return UserProfileResponse.from(user);
     }
+
+    public UserProfileResponse updateProfile(UUID userId, UpdateProfileRequest req) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        user.setName(req.name().trim());
+        user.setPhone(req.phone() != null ? req.phone().trim() : null);
+        user.setAddress(req.address() != null ? req.address().trim() : null);
+        return UserProfileResponse.from(userRepository.save(user));
+    }
 }

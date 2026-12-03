@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
   Menu,
@@ -11,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuthModal } from "@/features/auth/context/AuthModalContext";
+import { useCartStore } from "@/features/cart/store/cart-store";
 
 const NAV_LINKS = [
   { label: "On Sale", href: "/shop?onSale=true" },
@@ -26,10 +28,36 @@ const SHOP_CATEGORIES = [
 ];
 
 export function Navbar() {
+  const router = useRouter();
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [shopDropdownOpen, setShopDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isSignedIn, setIsSignedIn] = useState(false);
+  const [userRole, setUserRole] = useState<"CUSTOMER" | "SELLER" | null>(null);
   const { openAuthModal } = useAuthModal();
+  const { totalCount } = useCartStore();
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        setIsSignedIn(Boolean(data?.user));
+        setUserRole(data?.user?.role ?? null);
+      })
+      .catch(() => {
+        setIsSignedIn(false);
+        setUserRole(null);
+      });
+  }, [pathname]);
+
+  const handleAccountClick = () => {
+    if (isSignedIn) {
+      router.push("/profile");
+    } else {
+      openAuthModal("login");
+    }
+  };
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-black/10">
@@ -131,19 +159,23 @@ export function Navbar() {
           >
             <Search className="w-5 h-5" />
           </Link>
-          <Link
-            href="/cart"
-            aria-label="Shopping cart"
-            className="relative p-1 text-black hover:text-black/70 transition-colors"
-          >
-            <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6" />
-            <span className="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-black text-white text-[10px] font-bold flex items-center justify-center">
-              3
-            </span>
-          </Link>
+          {userRole !== "SELLER" && (
+            <Link
+              href="/cart"
+              aria-label="Shopping cart"
+              className="relative p-1 text-black hover:text-black/70 transition-colors"
+            >
+              <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6" />
+              {totalCount > 0 && (
+                <span className="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-black text-white text-[10px] font-bold flex items-center justify-center">
+                  {totalCount}
+                </span>
+              )}
+            </Link>
+          )}
           <button
             type="button"
-            onClick={() => openAuthModal("login")}
+            onClick={handleAccountClick}
             aria-label="User account"
             className="p-1 text-black hover:text-black/70 transition-colors cursor-pointer"
           >
