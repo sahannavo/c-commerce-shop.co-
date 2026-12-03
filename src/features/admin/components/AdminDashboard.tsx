@@ -1,22 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Plus, Trash2 } from "lucide-react";
-import { CATALOG_PRODUCTS } from "@/features/catalog/api/mock-products";
 import type { Product } from "@/features/catalog/types";
 import {
   useSharedOrders,
   type OrderStatus,
 } from "@/features/orders/store/orders-store";
 import { OrderTrackerAndChat } from "@/features/orders/components/OrderTrackerAndChat";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 
 type AdminTab = "products" | "post" | "orders";
 
 export function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<AdminTab>("products");
-  const [products, setProducts] = useState<Product[]>(CATALOG_PRODUCTS);
+  const [products, setProducts] = useState<Product[]>([]);
   const { orders, updateOrderStatus, sendMessage } = useSharedOrders();
+
+  useEffect(() => {
+    fetch("/api/products")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.content) {
+          setProducts(data.content);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const [newProduct, setNewProduct] = useState({
     title: "",
@@ -27,38 +38,60 @@ export function AdminDashboard() {
     imageUrl: "/images/products/one-life-front.png",
   });
 
-  const handleDeleteProduct = (id: string) => {
-    setProducts((prev) => prev.filter((p) => p.id !== id));
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [pendingStatusChange, setPendingStatusChange] = useState<{
+    orderId: string;
+    status: OrderStatus;
+  } | null>(null);
+
+  const handleDeleteProduct = async (id: string) => {
+    const target = products.find((p) => p.id === id);
+    setPendingDeleteId(null);
+    const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      setProducts((prev) => prev.filter((p) => p.id !== id));
+      if (target?.imageUrl?.startsWith("/images/uploads/")) {
+        await fetch("/api/upload", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: target.imageUrl }),
+        }).catch(() => {});
+      }
+    }
   };
 
-  const handlePostProduct = (e: React.FormEvent) => {
+  const handlePostProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newProduct.title.trim() || !newProduct.price) return;
 
-    const created: Product = {
-      id: `prod-${Date.now()}`,
-      slug: newProduct.title.toLowerCase().replace(/\s+/g, "-"),
-      title: newProduct.title.trim(),
-      price: Number(newProduct.price),
-      discountPercent: newProduct.discountPercent
-        ? Number(newProduct.discountPercent)
-        : undefined,
-      rating: 5.0,
-      imageUrl: newProduct.imageUrl || "/images/products/one-life-front.png",
-      category: newProduct.category,
-      dressStyle: newProduct.dressStyle,
-    };
-
-    setProducts((prev) => [created, ...prev]);
-    setNewProduct({
-      title: "",
-      price: "",
-      discountPercent: "",
-      category: "t-shirts",
-      dressStyle: "casual",
-      imageUrl: "/images/products/one-life-front.png",
+    const res = await fetch("/api/products", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: newProduct.title.trim(),
+        price: Number(newProduct.price),
+        discountPercent: newProduct.discountPercent
+          ? Number(newProduct.discountPercent)
+          : null,
+        category: newProduct.category,
+        dressStyle: newProduct.dressStyle,
+        imageUrl: newProduct.imageUrl,
+      }),
     });
-    setActiveTab("products");
+
+    if (res.ok) {
+      const created = (await res.json()) as Product;
+      setProducts((prev) => [created, ...prev]);
+      setNewProduct({
+        title: "",
+        price: "",
+        discountPercent: "",
+        category: "t-shirts",
+        dressStyle: "casual",
+        imageUrl: "",
+      });
+      setActiveTab("products");
+    }
   };
 
   const pendingCount = orders.filter(
@@ -159,7 +192,7 @@ export function AdminDashboard() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => handleDeleteProduct(product.id)}
+                    onClick={() => setPendingDeleteId(product.id)}
                     aria-label={`Delete ${product.title}`}
                     className="p-2 text-accent-discount hover:opacity-75 transition-opacity cursor-pointer"
                   >
@@ -272,6 +305,78 @@ export function AdminDashboard() {
                 <option value="gym">Gym</option>
               </select>
             </div>
+
+            <div className="sm:col-span-2 space-y-3">
+              <label className="block text-sm font-medium text-black">
+                Product Image
+              </label>
+
+              <label
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={async (e) => {
+                  e.preventDefault();
+                  const file = e.dataTransfer.files?.[0];
+                  if (!file) return;
+                  const formData = new FormData();
+                  formData.append("file", file);
+                  const res = await fetch("/api/upload", {
+                    method: "POST",
+                    body: formData,
+                  });
+                  if (res.ok) {
+                    const data = await res.json();
+                    if (data.url) {
+                      setNewProduct((prev) => ({ ...prev, imageUrl: data.url }));
+                    }
+                  }
+                }}
+                className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-black/20 bg-black/[0.02] px-4 py-6 text-center cursor-pointer hover:border-black/40 hover:bg-black/[0.04] transition-colors"
+              >
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const formData = new FormData();
+                    formData.append("file", file);
+                    const res = await fetch("/api/upload", {
+                      method: "POST",
+                      body: formData,
+                    });
+                    if (res.ok) {
+                      const data = await res.json();
+                      if (data.url) {
+                        setNewProduct((prev) => ({ ...prev, imageUrl: data.url }));
+                      }
+                    }
+                  }}
+                />
+                {newProduct.imageUrl ? (
+                  <div className="flex items-center gap-4">
+                    <div className="relative w-16 h-16 rounded-lg overflow-hidden border border-black/15 shrink-0">
+                      <Image
+                        src={newProduct.imageUrl}
+                        alt="Selected product"
+                        fill
+                        sizes="64px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-sm font-medium text-black">
+                        Click or drag &amp; drop to upload a new image
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm text-black/60">
+                    Click or drag &amp; drop an image file here
+                  </p>
+                )}
+              </label>
+            </div>
           </div>
 
           <button
@@ -315,10 +420,10 @@ export function AdminDashboard() {
                     <select
                       value={order.status}
                       onChange={(e) =>
-                        updateOrderStatus(
-                          order.id,
-                          e.target.value as OrderStatus
-                        )
+                        setPendingStatusChange({
+                          orderId: order.id,
+                          status: e.target.value as OrderStatus,
+                        })
                       }
                       aria-label={`Order ${order.id} status`}
                       className="rounded-full bg-surface-muted px-4 py-2 text-xs sm:text-sm font-medium text-black focus:outline-none cursor-pointer"
@@ -344,6 +449,38 @@ export function AdminDashboard() {
           </div>
         </div>
       )}
+      <ConfirmModal
+        open={pendingDeleteId !== null}
+        title="Delete Product"
+        description={`Are you sure you want to delete "${
+          products.find((p) => p.id === pendingDeleteId)?.title ?? "this product"
+        }"? This action cannot be undone.`}
+        confirmLabel="Delete"
+        onConfirm={() => {
+          if (pendingDeleteId) handleDeleteProduct(pendingDeleteId);
+        }}
+        onCancel={() => setPendingDeleteId(null)}
+      />
+
+      <ConfirmModal
+        open={pendingStatusChange !== null}
+        title="Update Order Status"
+        description={`Are you sure you want to change order ${
+          pendingStatusChange?.orderId ?? ""
+        } status to "${pendingStatusChange?.status ?? ""}"?`}
+        confirmLabel="Update Status"
+        destructive={pendingStatusChange?.status === "Cancelled"}
+        onConfirm={() => {
+          if (pendingStatusChange) {
+            updateOrderStatus(
+              pendingStatusChange.orderId,
+              pendingStatusChange.status
+            );
+            setPendingStatusChange(null);
+          }
+        }}
+        onCancel={() => setPendingStatusChange(null)}
+      />
     </div>
   );
 }
