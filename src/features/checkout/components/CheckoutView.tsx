@@ -3,30 +3,50 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, CreditCard, Lock, Truck } from "lucide-react";
+import { useCartStore } from "@/features/cart/store/cart-store";
+import { useSharedOrders } from "@/features/orders/store/orders-store";
 
 type PaymentMethod = "card" | "cod" | "wallet";
 
-const CHECKOUT_ITEMS = [
-  { id: "1", title: "Gradient Graphic T-shirt", qty: 1, price: 145 },
-  { id: "2", title: "Checkered Shirt", qty: 1, price: 180 },
-  { id: "3", title: "Skinny Fit Jeans", qty: 1, price: 240 },
-];
-
 export function CheckoutView() {
+  const { items, clearCart } = useCartStore();
+  const { addOrder } = useSharedOrders();
+  const [customerName, setCustomerName] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
   const [placedOrderId, setPlacedOrderId] = useState<string | null>(null);
 
-  const subtotal = CHECKOUT_ITEMS.reduce(
-    (sum, item) => sum + item.price * item.qty,
+  const subtotal = items.reduce(
+    (sum, item) => sum + item.price * item.quantity,
     0
   );
   const discount = Math.round(subtotal * 0.2);
-  const deliveryFee = 15;
+  const deliveryFee = items.length > 0 ? 15 : 0;
   const total = subtotal - discount + deliveryFee;
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
-    setPlacedOrderId(`ORD-${Math.floor(1046 + Math.random() * 900)}`);
+    if (items.length === 0) return;
+
+    const orderId = `ORD-${Math.floor(1046 + Math.random() * 900)}`;
+    const itemsSummary = items
+      .map((i) => `${i.title} (${i.size}, ${i.color}) x${i.quantity}`)
+      .join(", ");
+
+    addOrder({
+      id: orderId,
+      customer: customerName.trim() || "Customer",
+      items: itemsSummary,
+      total,
+      date: new Date().toLocaleDateString("en-US", {
+        month: "short",
+        day: "2-digit",
+        year: "numeric",
+      }),
+      status: "Pending",
+    });
+
+    clearCart();
+    setPlacedOrderId(orderId);
   };
 
   if (placedOrderId) {
@@ -45,7 +65,7 @@ export function CheckoutView() {
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link
-            href="/profile"
+            href="/orders"
             className="px-8 py-3.5 rounded-full bg-black text-white text-sm font-medium hover:bg-black/85 transition-colors"
           >
             Track Order
@@ -212,13 +232,13 @@ export function CheckoutView() {
         <h2 className="text-xl font-bold text-black">Order Summary</h2>
 
         <div className="space-y-2.5 text-sm">
-          {CHECKOUT_ITEMS.map((item) => (
+          {items.map((item) => (
             <div key={item.id} className="flex items-center justify-between">
               <span className="text-black/70">
-                {item.title} &times; {item.qty}
+                {item.title} &times; {item.quantity}
               </span>
               <span className="font-medium text-black tabular-nums">
-                ${item.price * item.qty}
+                ${item.price * item.quantity}
               </span>
             </div>
           ))}

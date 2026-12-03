@@ -26,57 +26,9 @@ export interface SharedOrder {
   messages: OrderMessage[];
 }
 
-const INITIAL_ORDERS: SharedOrder[] = [
-  {
-    id: "ORD-1045",
-    customer: "Samantha D.",
-    items: "One Life Graphic T-shirt (Large, Olive)",
-    total: 260,
-    date: "Dec 03, 2026",
-    status: "Packing",
-    messages: [
-      {
-        id: "m-1",
-        sender: "SELLER",
-        text: "Hi Samantha! Your order is currently being packed and will ship today.",
-        timestamp: "10:15 AM",
-      },
-    ],
-  },
-  {
-    id: "ORD-1044",
-    customer: "Alex M.",
-    items: "Skinny Fit Jeans (Large, Blue), Checkered Shirt (Medium)",
-    total: 420,
-    date: "Dec 02, 2026",
-    status: "Shipped",
-    messages: [
-      {
-        id: "m-2",
-        sender: "CUSTOMER",
-        text: "Please leave the package at the front desk.",
-        timestamp: "Yesterday",
-      },
-      {
-        id: "m-3",
-        sender: "SELLER",
-        text: "Noted! Added delivery instructions for the courier.",
-        timestamp: "Yesterday",
-      },
-    ],
-  },
-  {
-    id: "ORD-1042",
-    customer: "Liam K.",
-    items: "Vertical Striped Shirt (Large)",
-    total: 212,
-    date: "Nov 29, 2026",
-    status: "Delivered",
-    messages: [],
-  },
-];
+const INITIAL_ORDERS: SharedOrder[] = [];
 
-const STORAGE_KEY = "shopco_orders_v1";
+const STORAGE_KEY = "shopco_orders_v2";
 const SYNC_EVENT = "shopco_orders_updated";
 
 function loadOrders(): SharedOrder[] {
@@ -139,5 +91,15 @@ export function useSharedOrders() {
     setOrders(next);
   };
 
-  return { orders, updateOrderStatus, sendMessage };
+  const addOrder = (order: Omit<SharedOrder, "messages"> & { messages?: OrderMessage[] }) => {
+    const newOrder: SharedOrder = {
+      ...order,
+      messages: order.messages ?? [],
+    };
+    const next = [newOrder, ...loadOrders()];
+    saveOrders(next);
+    setOrders(next);
+  };
+
+  return { orders, addOrder, updateOrderStatus, sendMessage };
 }

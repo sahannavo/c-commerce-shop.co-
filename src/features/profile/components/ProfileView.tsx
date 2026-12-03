@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { LayoutDashboard, Package, User } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { LayoutDashboard, LogOut, Package, User } from "lucide-react";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { useSharedOrders } from "@/features/orders/store/orders-store";
 import { OrderTrackerAndChat } from "@/features/orders/components/OrderTrackerAndChat";
 
@@ -10,22 +12,69 @@ type UserRole = "CUSTOMER" | "SELLER";
 type ProfileTab = "profile" | "orders";
 
 export function ProfileView() {
-  const [role, setRole] = useState<UserRole>("SELLER");
+  const router = useRouter();
+  const [role, setRole] = useState<UserRole>("CUSTOMER");
   const [activeTab, setActiveTab] = useState<ProfileTab>("profile");
   const [saved, setSaved] = useState(false);
+  const [loadingUser, setLoadingUser] = useState(true);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
   const { orders, sendMessage } = useSharedOrders();
 
   const [form, setForm] = useState({
-    name: "Alex Mercer",
-    email: "alex.mercer@shop.co",
-    phone: "+1 (555) 234-5678",
-    address: "742 Evergreen Terrace, New York, NY 10001",
+    name: "",
+    email: "",
+    phone: "",
+    address: "",
   });
 
-  const handleSave = (e: React.FormEvent) => {
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.user) {
+          setRole(data.user.role);
+          setForm({
+            name: data.user.name ?? "",
+            email: data.user.email ?? "",
+            phone: data.user.phone ?? "",
+            address: data.user.address ?? "",
+          });
+        }
+      })
+      .finally(() => setLoadingUser(false));
+  }, []);
+
+  const handleLogout = async () => {
+    setConfirmSignOut(false);
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/");
+    router.refresh();
+  };
+
+  const initials = form.name
+    ? form.name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2)
+    : "SC";
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    const res = await fetch("/api/auth/me", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: form.name,
+        phone: form.phone,
+        address: form.address,
+      }),
+    });
+    if (res.ok) {
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    }
   };
 
   return (
@@ -34,39 +83,16 @@ export function ProfileView() {
       <aside className="lg:col-span-4 rounded-[20px] border border-black/10 bg-white p-6 space-y-6">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-full bg-black text-white flex items-center justify-center font-display text-xl">
-            AM
+            {initials}
           </div>
           <div className="min-w-0">
             <h2 className="text-lg font-bold text-black truncate">
-              {form.name}
+              {loadingUser ? "Loading..." : form.name || "Guest User"}
             </h2>
             <p className="text-sm text-black/60 truncate">{form.email}</p>
             <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-surface-muted text-xs font-medium text-black">
               {role === "SELLER" ? "Seller Account" : "Customer"}
             </span>
-          </div>
-        </div>
-
-        {/* Role Preview Switcher */}
-        <div className="rounded-xl bg-surface-muted p-3 space-y-2">
-          <p className="text-xs font-medium text-black/60">
-            Preview Role (Dev)
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            {(["CUSTOMER", "SELLER"] as const).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setRole(r)}
-                className={`py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                  role === r
-                    ? "bg-black text-white"
-                    : "bg-white text-black/70 hover:text-black"
-                }`}
-              >
-                {r === "SELLER" ? "Seller" : "Customer"}
-              </button>
-            ))}
           </div>
         </div>
 
@@ -94,7 +120,7 @@ export function ProfileView() {
             }`}
           >
             <Package className="w-4 h-4" />
-            <span>My Orders</span>
+            <span>{role === "SELLER" ? "Manage Orders" : "My Orders"}</span>
           </button>
 
           {role === "SELLER" && (
@@ -106,6 +132,15 @@ export function ProfileView() {
               <span>Seller Admin Panel</span>
             </Link>
           )}
+
+          <button
+            type="button"
+            onClick={() => setConfirmSignOut(true)}
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-accent-discount hover:bg-accent-discount/10 transition-colors cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Sign Out</span>
+          </button>
         </nav>
       </aside>
 
@@ -217,9 +252,9 @@ export function ProfileView() {
                     orderId={order.id}
                     status={order.status}
                     messages={order.messages}
-                    viewerRole="CUSTOMER"
+                    viewerRole={role}
                     onSendMessage={(id, text) =>
-                      sendMessage(id, "CUSTOMER", text)
+                      sendMessage(id, role, text)
                     }
                   />
                 </div>
@@ -228,6 +263,14 @@ export function ProfileView() {
           </div>
         )}
       </div>
+      <ConfirmModal
+        open={confirmSignOut}
+        title="Sign Out"
+        description="Are you sure you want to sign out of your account?"
+        confirmLabel="Sign Out"
+        onConfirm={handleLogout}
+        onCancel={() => setConfirmSignOut(false)}
+      />
     </div>
   );
 }

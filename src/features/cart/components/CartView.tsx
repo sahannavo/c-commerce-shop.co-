@@ -5,68 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Tag, Trash2 } from "lucide-react";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
-
-interface CartItem {
-  id: string;
-  slug: string;
-  title: string;
-  size: string;
-  color: string;
-  price: number;
-  quantity: number;
-  imageUrl: string;
-}
-
-const INITIAL_CART_ITEMS: CartItem[] = [
-  {
-    id: "cart-1",
-    slug: "gradient-graphic-t-shirt",
-    title: "Gradient Graphic T-shirt",
-    size: "Large",
-    color: "White",
-    price: 145,
-    quantity: 1,
-    imageUrl: "/images/products/gradient-graphic-t-shirt.png",
-  },
-  {
-    id: "cart-2",
-    slug: "checkered-shirt",
-    title: "Checkered Shirt",
-    size: "Medium",
-    color: "Red",
-    price: 180,
-    quantity: 1,
-    imageUrl: "/images/products/checkered-shirt.png",
-  },
-  {
-    id: "cart-3",
-    slug: "skinny-fit-jeans",
-    title: "Skinny Fit Jeans",
-    size: "Large",
-    color: "Blue",
-    price: 240,
-    quantity: 1,
-    imageUrl: "/images/products/skinny-fit-jeans.png",
-  },
-];
+import { useCartStore } from "../store/cart-store";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 
 export function CartView() {
-  const [items, setItems] = useState<CartItem[]>(INITIAL_CART_ITEMS);
+  const { items, updateQuantity, removeItem, clearCart } = useCartStore();
+  const [confirmClearCart, setConfirmClearCart] = useState(false);
   const [promoCode, setPromoCode] = useState("");
   const [discountRate, setDiscountRate] = useState(0.2);
   const [promoMessage, setPromoMessage] = useState<string | null>(null);
-
-  const updateQuantity = (id: string, nextQty: number) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, quantity: nextQty } : item
-      )
-    );
-  };
-
-  const removeItem = (id: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
-  };
 
   const handleApplyPromo = (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,6 +57,15 @@ export function CartView() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
       {/* Left: Cart Items */}
       <div className="lg:col-span-7 rounded-[20px] border border-black/10 bg-white px-4 sm:px-6 divide-y divide-black/10">
+        <div className="py-3 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setConfirmClearCart(true)}
+            className="text-xs font-medium text-accent-discount hover:underline cursor-pointer"
+          >
+            Clear Cart
+          </button>
+        </div>
         {items.map((item) => (
           <div
             key={item.id}
@@ -246,6 +202,17 @@ export function CartView() {
           <ArrowRight className="w-5 h-5" />
         </Link>
       </div>
+      <ConfirmModal
+        open={confirmClearCart}
+        title="Clear Cart"
+        description="Are you sure you want to remove all items from your cart?"
+        confirmLabel="Clear Cart"
+        onConfirm={() => {
+          clearCart();
+          setConfirmClearCart(false);
+        }}
+        onCancel={() => setConfirmClearCart(false)}
+      />
     </div>
   );
 }
