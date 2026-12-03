@@ -238,13 +238,13 @@ export function CartView() {
         </form>
 
         {/* Checkout CTA */}
-        <button
-          type="button"
-          className="w-full py-4 rounded-full bg-black text-white text-sm sm:text-base font-medium flex items-center justify-center gap-2.5 hover:bg-black/85 transition-colors cursor-pointer"
+        <Link
+          href="/checkout"
+          className="w-full py-4 rounded-full bg-black text-white text-sm sm:text-base font-medium flex items-center justify-center gap-2.5 hover:bg-black/85 transition-colors"
         >
           <span>Go to Checkout</span>
           <ArrowRight className="w-5 h-5" />
-        </button>
+        </Link>
       </div>
     </div>
   );
