@@ -34,7 +34,7 @@ export async function fetchProducts(params?: {
 
     const data = await apiFetch<SpringPage<Product>>(
       `/products?${query.toString()}`,
-      { revalidate: 60 }
+      { cache: "no-store" }
     );
     return data.content;
   } catch {
