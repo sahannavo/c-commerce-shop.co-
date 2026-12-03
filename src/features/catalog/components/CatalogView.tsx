@@ -14,9 +14,14 @@ import { FilterSidebar, type FilterState } from "./FilterSidebar";
 interface CatalogViewProps {
   title: string;
   products: Product[];
+  initialQuery?: string;
 }
 
-export function CatalogView({ title, products }: CatalogViewProps) {
+export function CatalogView({
+  title,
+  products,
+  initialQuery = "",
+}: CatalogViewProps) {
   const [draftFilters, setDraftFilters] = useState<FilterState>({
     category: null,
     maxPrice: 260,
@@ -32,7 +37,15 @@ export function CatalogView({ title, products }: CatalogViewProps) {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const filteredProducts = useMemo(() => {
+    const q = initialQuery.trim().toLowerCase();
     let list = products.filter((p) => {
+      if (
+        q &&
+        !p.title.toLowerCase().includes(q) &&
+        !p.category.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
       if (appliedFilters.category && p.category !== appliedFilters.category) {
         return false;
       }
@@ -54,7 +67,7 @@ export function CatalogView({ title, products }: CatalogViewProps) {
       list = [...list].sort((a, b) => b.price - a.price);
     }
     return list;
-  }, [products, appliedFilters, sortBy]);
+  }, [products, appliedFilters, sortBy, initialQuery]);
 
   const handleApply = () => {
     setAppliedFilters(draftFilters);

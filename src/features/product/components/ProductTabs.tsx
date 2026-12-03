@@ -1,8 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronDown, MoreHorizontal, SlidersHorizontal } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  MoreHorizontal,
+  SlidersHorizontal,
+  Star,
+  X,
+} from "lucide-react";
 import { RatingStars } from "@/components/ui/RatingStars";
+import type { CustomerReview } from "@/features/catalog/types";
 import type { ProductDetail } from "../types";
 
 type TabKey = "details" | "reviews" | "faqs";
@@ -15,10 +23,39 @@ export function ProductTabs({ product }: ProductTabsProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("reviews");
   const [sortBy, setSortBy] = useState<"latest" | "highest">("latest");
   const [visibleCount, setVisibleCount] = useState(6);
+  const [reviews, setReviews] = useState<CustomerReview[]>(product.reviews);
+  const [reviewCount, setReviewCount] = useState(product.reviewCount);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [draftAuthor, setDraftAuthor] = useState("");
+  const [draftRating, setDraftRating] = useState(5);
+  const [draftComment, setDraftComment] = useState("");
 
-  const sortedReviews = [...product.reviews].sort((a, b) =>
+  const sortedReviews = [...reviews].sort((a, b) =>
     sortBy === "highest" ? b.rating - a.rating : 0
   );
+
+  const handleSubmitReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draftAuthor.trim() || !draftComment.trim()) return;
+    const newReview: CustomerReview = {
+      id: `p-rev-${Date.now()}`,
+      author: draftAuthor.trim(),
+      verified: true,
+      rating: draftRating,
+      comment: draftComment.trim(),
+      postedAt: `Posted on ${new Date().toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      })}`,
+    };
+    setReviews((prev) => [newReview, ...prev]);
+    setReviewCount((c) => c + 1);
+    setDraftAuthor("");
+    setDraftRating(5);
+    setDraftComment("");
+    setModalOpen(false);
+  };
 
   const tabs: { key: TabKey; label: string }[] = [
     { key: "details", label: "Product Details" },
@@ -73,7 +110,7 @@ export function ProductTabs({ product }: ProductTabsProps) {
                   All Reviews
                 </h2>
                 <span className="text-sm sm:text-base text-black/60">
-                  ({product.reviewCount})
+                  ({reviewCount})
                 </span>
               </div>
 
@@ -103,6 +140,7 @@ export function ProductTabs({ product }: ProductTabsProps) {
 
                 <button
                   type="button"
+                  onClick={() => setModalOpen(true)}
                   className="px-5 sm:px-7 py-2.5 sm:py-3 rounded-full bg-black text-white text-sm sm:text-base font-medium hover:bg-black/85 transition-colors cursor-pointer"
                 >
                   Write a Review
@@ -190,6 +228,88 @@ export function ProductTabs({ product }: ProductTabsProps) {
           </div>
         )}
       </div>
+
+      {/* Write a Review Modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-[24px] bg-white p-6 sm:p-8 space-y-5 relative">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xl font-bold text-black">Write a Review</h3>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                aria-label="Close modal"
+                className="p-1 text-black/60 hover:text-black cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmitReview} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-black">
+                  Rating
+                </label>
+                <div className="flex items-center gap-1.5">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setDraftRating(star)}
+                      aria-label={`Rate ${star} stars`}
+                      className="cursor-pointer"
+                    >
+                      <Star
+                        className={`w-6 h-6 ${
+                          star <= draftRating
+                            ? "text-accent-star fill-accent-star"
+                            : "text-black/15 fill-black/15"
+                        }`}
+                        strokeWidth={0}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-black">
+                  Your Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={draftAuthor}
+                  onChange={(e) => setDraftAuthor(e.target.value)}
+                  placeholder="e.g. Jordan K."
+                  className="w-full rounded-lg border border-black/20 px-4 py-2.5 text-sm focus:border-black focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-black">
+                  Review
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={draftComment}
+                  onChange={(e) => setDraftComment(e.target.value)}
+                  placeholder="Share your thoughts on fit, fabric, and style..."
+                  className="w-full rounded-lg border border-black/20 px-4 py-2.5 text-sm focus:border-black focus:outline-none resize-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3.5 rounded-full bg-black text-white text-sm font-medium hover:bg-black/85 transition-colors cursor-pointer"
+              >
+                Submit Review
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
