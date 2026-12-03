@@ -1,0 +1,233 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { LayoutDashboard, Package, User } from "lucide-react";
+import { useSharedOrders } from "@/features/orders/store/orders-store";
+import { OrderTrackerAndChat } from "@/features/orders/components/OrderTrackerAndChat";
+
+type UserRole = "CUSTOMER" | "SELLER";
+type ProfileTab = "profile" | "orders";
+
+export function ProfileView() {
+  const [role, setRole] = useState<UserRole>("SELLER");
+  const [activeTab, setActiveTab] = useState<ProfileTab>("profile");
+  const [saved, setSaved] = useState(false);
+  const { orders, sendMessage } = useSharedOrders();
+
+  const [form, setForm] = useState({
+    name: "Alex Mercer",
+    email: "alex.mercer@shop.co",
+    phone: "+1 (555) 234-5678",
+    address: "742 Evergreen Terrace, New York, NY 10001",
+  });
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      {/* Left Sidebar */}
+      <aside className="lg:col-span-4 rounded-[20px] border border-black/10 bg-white p-6 space-y-6">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-full bg-black text-white flex items-center justify-center font-display text-xl">
+            AM
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold text-black truncate">
+              {form.name}
+            </h2>
+            <p className="text-sm text-black/60 truncate">{form.email}</p>
+            <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-surface-muted text-xs font-medium text-black">
+              {role === "SELLER" ? "Seller Account" : "Customer"}
+            </span>
+          </div>
+        </div>
+
+        {/* Role Preview Switcher */}
+        <div className="rounded-xl bg-surface-muted p-3 space-y-2">
+          <p className="text-xs font-medium text-black/60">
+            Preview Role (Dev)
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {(["CUSTOMER", "SELLER"] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setRole(r)}
+                className={`py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  role === r
+                    ? "bg-black text-white"
+                    : "bg-white text-black/70 hover:text-black"
+                }`}
+              >
+                {r === "SELLER" ? "Seller" : "Customer"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <nav className="space-y-1.5">
+          <button
+            type="button"
+            onClick={() => setActiveTab("profile")}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+              activeTab === "profile"
+                ? "bg-black text-white"
+                : "text-black/70 hover:bg-surface-muted hover:text-black"
+            }`}
+          >
+            <User className="w-4 h-4" />
+            <span>My Profile</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("orders")}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+              activeTab === "orders"
+                ? "bg-black text-white"
+                : "text-black/70 hover:bg-surface-muted hover:text-black"
+            }`}
+          >
+            <Package className="w-4 h-4" />
+            <span>My Orders</span>
+          </button>
+
+          {role === "SELLER" && (
+            <Link
+              href="/admin"
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium border border-black/15 text-black hover:bg-black hover:text-white transition-colors"
+            >
+              <LayoutDashboard className="w-4 h-4" />
+              <span>Seller Admin Panel</span>
+            </Link>
+          )}
+        </nav>
+      </aside>
+
+      {/* Right Content */}
+      <div className="lg:col-span-8 rounded-[20px] border border-black/10 bg-white p-6 sm:p-8">
+        {activeTab === "profile" ? (
+          <form onSubmit={handleSave} className="space-y-5">
+            <h2 className="text-xl sm:text-2xl font-bold text-black">
+              Personal Information
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-black">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="w-full rounded-lg border border-black/20 px-4 py-2.5 text-sm focus:border-black focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-black">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  className="w-full rounded-lg border border-black/20 px-4 py-2.5 text-sm focus:border-black focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-black">
+                  Phone
+                </label>
+                <input
+                  type="tel"
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  className="w-full rounded-lg border border-black/20 px-4 py-2.5 text-sm focus:border-black focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-black">
+                  Shipping Address
+                </label>
+                <input
+                  type="text"
+                  value={form.address}
+                  onChange={(e) =>
+                    setForm({ ...form, address: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-black/20 px-4 py-2.5 text-sm focus:border-black focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 flex items-center gap-4">
+              <button
+                type="submit"
+                className="px-8 py-3 rounded-full bg-black text-white text-sm font-medium hover:bg-black/85 transition-colors cursor-pointer"
+              >
+                Save Changes
+              </button>
+              {saved && (
+                <span className="text-sm text-accent-verified font-medium">
+                  Profile updated!
+                </span>
+              )}
+            </div>
+          </form>
+        ) : (
+          <div className="space-y-5">
+            <h2 className="text-xl sm:text-2xl font-bold text-black">
+              Order History
+            </h2>
+
+            <div className="divide-y divide-black/10">
+              {orders.map((order) => (
+                <div key={order.id} className="py-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-bold text-black">{order.id}</span>
+                        <span className="text-xs text-black/50">
+                          {order.date}
+                        </span>
+                      </div>
+                      <p className="text-sm text-black/60">{order.items}</p>
+                    </div>
+
+                    <div className="flex items-center gap-4 shrink-0">
+                      <span className="px-3 py-1 rounded-full bg-surface-muted text-xs font-medium text-black">
+                        {order.status}
+                      </span>
+                      <span className="font-bold text-black tabular-nums">
+                        ${order.total}
+                      </span>
+                    </div>
+                  </div>
+
+                  <OrderTrackerAndChat
+                    orderId={order.id}
+                    status={order.status}
+                    messages={order.messages}
+                    viewerRole="CUSTOMER"
+                    onSendMessage={(id, text) =>
+                      sendMessage(id, "CUSTOMER", text)
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
