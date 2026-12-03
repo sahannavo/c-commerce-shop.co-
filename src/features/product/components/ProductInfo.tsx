@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
+import { useAuthModal } from "@/features/auth/context/AuthModalContext";
 import { RatingStars } from "@/components/ui/RatingStars";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
@@ -13,7 +13,7 @@ interface ProductInfoProps {
 }
 
 export function ProductInfo({ product }: ProductInfoProps) {
-  const router = useRouter();
+  const { openAuthModal } = useAuthModal();
   const [selectedColor, setSelectedColor] = useState(
     product.colors[0]?.name ?? ""
   );
@@ -21,7 +21,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
   const [quantity, setQuantity] = useState(1);
 
   const handleAddToCart = () => {
-    router.push("/login");
+    openAuthModal("login");
   };
 
   return (

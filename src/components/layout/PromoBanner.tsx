@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { X } from "lucide-react";
+import { useAuthModal } from "@/features/auth/context/AuthModalContext";
 
 export function PromoBanner() {
   const [visible, setVisible] = useState(true);
+  const { openAuthModal } = useAuthModal();
 
   if (!visible) return null;
 
@@ -14,12 +15,13 @@ export function PromoBanner() {
       <div className="max-w-[1240px] mx-auto relative flex items-center justify-center">
         <p className="text-center pr-6 sm:pr-0">
           Sign up and get 20% off to your first order.{" "}
-          <Link
-            href="/signup"
-            className="underline underline-offset-4 font-medium hover:text-white/80 transition-colors"
+          <button
+            type="button"
+            onClick={() => openAuthModal("signup")}
+            className="underline underline-offset-4 font-medium hover:text-white/80 transition-colors cursor-pointer"
           >
             Sign Up Now
-          </Link>
+          </button>
         </p>
         <button
           type="button"

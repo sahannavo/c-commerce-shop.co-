@@ -17,12 +17,12 @@ export function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
           fill
           priority
           sizes="50vw"
-          className="object-cover object-center opacity-85"
+          className="object-cover object-right opacity-85"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/20" />
 
         {/* Overlay Branding */}
-        <div className="relative z-10 flex flex-col justify-between p-12 xl:p-16 text-white w-full">
+        <div className="relative z-10 flex flex-col justify-between p-12 xl:p-16 pr-24 text-white w-full">
           <Link
             href="/"
             className="font-display text-3xl tracking-tight text-white"

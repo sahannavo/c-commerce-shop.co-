@@ -10,6 +10,7 @@ import {
   UserCircle2,
   X,
 } from "lucide-react";
+import { useAuthModal } from "@/features/auth/context/AuthModalContext";
 
 const NAV_LINKS = [
   { label: "On Sale", href: "/shop?onSale=true" },
@@ -28,6 +29,7 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [shopDropdownOpen, setShopDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const { openAuthModal } = useAuthModal();
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-black/10">
@@ -135,14 +137,18 @@ export function Navbar() {
             className="relative p-1 text-black hover:text-black/70 transition-colors"
           >
             <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6" />
+            <span className="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-black text-white text-[10px] font-bold flex items-center justify-center">
+              3
+            </span>
           </Link>
-          <Link
-            href="/login"
+          <button
+            type="button"
+            onClick={() => openAuthModal("login")}
             aria-label="User account"
-            className="p-1 text-black hover:text-black/70 transition-colors"
+            className="p-1 text-black hover:text-black/70 transition-colors cursor-pointer"
           >
             <UserCircle2 className="w-5 h-5 sm:w-6 sm:h-6" />
-          </Link>
+          </button>
         </div>
       </div>
 
