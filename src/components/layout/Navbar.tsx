@@ -137,7 +137,7 @@ export function Navbar() {
             <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6" />
           </Link>
           <Link
-            href="/account"
+            href="/login"
             aria-label="User account"
             className="p-1 text-black hover:text-black/70 transition-colors"
           >

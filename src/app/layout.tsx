@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo_Black, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { PromoBanner } from "@/components/layout/PromoBanner";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -35,11 +33,8 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakarta.variable} ${archivoBlack.variable}`}
     >
-      <body className="min-h-screen flex flex-col bg-white text-black">
-        <PromoBanner />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+      <body className="bg-white text-black">
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
   );
