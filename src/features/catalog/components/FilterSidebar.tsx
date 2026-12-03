@@ -160,53 +160,6 @@ export function FilterSidebar({
 
       <hr className="border-black/10" />
 
-      {/* Colors */}
-      <div className="space-y-4">
-        <button
-          type="button"
-          onClick={() => toggleSection("colors")}
-          className="w-full flex items-center justify-between text-xl font-bold text-black cursor-pointer"
-        >
-          <span>Colors</span>
-          <ChevronUp
-            className={`w-4 h-4 transition-transform ${
-              openSections.colors ? "" : "rotate-180"
-            }`}
-          />
-        </button>
-
-        {openSections.colors && (
-          <div className="grid grid-cols-5 gap-3">
-            {COLORS.map((c) => {
-              const isSelected = filters.color === c.name;
-              const isLight = c.name === "White" || c.name === "Yellow";
-              return (
-                <button
-                  key={c.name}
-                  type="button"
-                  onClick={() => onChange({ ...filters, color: c.name })}
-                  aria-label={`Filter by ${c.name}`}
-                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-transform hover:scale-105 cursor-pointer ${
-                    c.border ? "border border-black/20" : ""
-                  }`}
-                  style={{ backgroundColor: c.hex }}
-                >
-                  {isSelected && (
-                    <Check
-                      className={`w-4 h-4 stroke-[2.5] ${
-                        isLight ? "text-black" : "text-white"
-                      }`}
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      <hr className="border-black/10" />
-
       {/* Size */}
       <div className="space-y-4">
         <button

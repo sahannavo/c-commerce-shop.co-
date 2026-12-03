@@ -15,19 +15,21 @@ interface CatalogViewProps {
   title: string;
   products: Product[];
   initialQuery?: string;
+  initialDressStyle?: string;
 }
 
 export function CatalogView({
   title,
   products,
   initialQuery = "",
+  initialDressStyle,
 }: CatalogViewProps) {
   const [draftFilters, setDraftFilters] = useState<FilterState>({
     category: null,
-    maxPrice: 260,
+    maxPrice: 300,
     color: "Blue",
     size: "Large",
-    dressStyle: null,
+    dressStyle: initialDressStyle ? initialDressStyle.toLowerCase() : null,
   });
   const [appliedFilters, setAppliedFilters] = useState<FilterState>(draftFilters);
   const [sortBy, setSortBy] = useState<"popular" | "price-asc" | "price-desc">(
@@ -69,6 +71,11 @@ export function CatalogView({
     return list;
   }, [products, appliedFilters, sortBy, initialQuery]);
 
+  const handleFilterChange = (next: FilterState) => {
+    setDraftFilters(next);
+    setAppliedFilters(next);
+  };
+
   const handleApply = () => {
     setAppliedFilters(draftFilters);
     setMobileFiltersOpen(false);
@@ -80,7 +87,7 @@ export function CatalogView({
       <div className="hidden lg:block lg:col-span-3">
         <FilterSidebar
           filters={draftFilters}
-          onChange={setDraftFilters}
+          onChange={handleFilterChange}
           onApply={handleApply}
         />
       </div>

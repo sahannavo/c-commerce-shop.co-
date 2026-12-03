@@ -1,6 +1,8 @@
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
-import { CATALOG_PRODUCTS } from "@/features/catalog/api/mock-products";
+import { fetchProducts } from "@/features/catalog/api/products-api";
 import { CatalogView } from "@/features/catalog/components/CatalogView";
+
+export const dynamic = "force-dynamic";
 
 export default async function CategoryPage({
   params,
@@ -9,6 +11,7 @@ export default async function CategoryPage({
 }) {
   const { category } = await params;
   const label = category.charAt(0).toUpperCase() + category.slice(1);
+  const products = await fetchProducts({ size: 50 });
 
   return (
     <div className="max-w-[1240px] mx-auto px-4 sm:px-6 pb-8">
@@ -16,7 +19,11 @@ export default async function CategoryPage({
 
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label }]} />
 
-      <CatalogView title={label} products={CATALOG_PRODUCTS} />
+      <CatalogView
+        title={label}
+        products={products}
+        initialDressStyle={category}
+      />
     </div>
   );
 }

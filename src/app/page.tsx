@@ -1,15 +1,18 @@
-import {
-  HAPPY_CUSTOMERS,
-  NEW_ARRIVALS,
-  TOP_SELLING,
-} from "@/features/catalog/api/mock-products";
+import { HAPPY_CUSTOMERS } from "@/features/catalog/api/mock-products";
+import { fetchProducts } from "@/features/catalog/api/products-api";
 import { HeroSection } from "@/features/home/components/HeroSection";
 import { BrandStrip } from "@/features/home/components/BrandStrip";
 import { ProductShowcase } from "@/features/home/components/ProductShowcase";
 import { DressStyleBento } from "@/features/home/components/DressStyleBento";
 import { CustomerCarousel } from "@/features/home/components/CustomerCarousel";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const liveProducts = await fetchProducts({ size: 20 });
+  const newArrivals = liveProducts.slice(0, 4);
+  const topSelling = liveProducts.slice(4, 8);
+
   return (
     <>
       <HeroSection />
@@ -17,7 +20,7 @@ export default function HomePage() {
 
       <ProductShowcase
         title="NEW ARRIVALS"
-        products={NEW_ARRIVALS}
+        products={newArrivals}
         viewAllHref="/shop?sort=newest"
       />
 
@@ -27,7 +30,7 @@ export default function HomePage() {
 
       <ProductShowcase
         title="TOP SELLING"
-        products={TOP_SELLING}
+        products={topSelling}
         viewAllHref="/shop?sort=popular"
       />
 

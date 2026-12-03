@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
-import { useAuthModal } from "@/features/auth/context/AuthModalContext";
+import { useCartStore } from "@/features/cart/store/cart-store";
 import { RatingStars } from "@/components/ui/RatingStars";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
@@ -13,15 +13,26 @@ interface ProductInfoProps {
 }
 
 export function ProductInfo({ product }: ProductInfoProps) {
-  const { openAuthModal } = useAuthModal();
+  const { addItem } = useCartStore();
   const [selectedColor, setSelectedColor] = useState(
     product.colors[0]?.name ?? ""
   );
   const [selectedSize, setSelectedSize] = useState("Large");
   const [quantity, setQuantity] = useState(1);
+  const [added, setAdded] = useState(false);
 
   const handleAddToCart = () => {
-    openAuthModal("login");
+    addItem({
+      slug: product.slug,
+      title: product.title,
+      size: selectedSize,
+      color: selectedColor || "Default",
+      price: product.price,
+      quantity,
+      imageUrl: product.images[0] ?? "",
+    });
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1800);
   };
 
   return (
@@ -106,7 +117,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
           onClick={handleAddToCart}
           className="flex-1 py-3.5 sm:py-4 px-8 rounded-full bg-black text-white text-sm sm:text-base font-medium hover:bg-neutral-800 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer"
         >
-          Add to Cart
+          {added ? "Added to Cart ✓" : "Add to Cart"}
         </button>
       </div>
     </div>
