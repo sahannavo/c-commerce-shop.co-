@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TextReveal } from "@/components/ui/TextReveal";
 import { ProductCard } from "@/features/catalog/components/ProductCard";
 import type { Product } from "@/features/catalog/types";
 
@@ -15,9 +16,12 @@ export function ProductShowcase({
 }: ProductShowcaseProps) {
   return (
     <section className="max-w-[1240px] mx-auto px-4 sm:px-6 py-12 sm:py-16">
-      <h2 className="font-display text-3xl sm:text-5xl text-center text-black uppercase mb-8 sm:mb-14">
-        {title}
-      </h2>
+      <TextReveal
+        as="h2"
+        text={title}
+        staggerMs={65}
+        className="font-display text-3xl sm:text-5xl text-center text-black uppercase mb-8 sm:mb-14"
+      />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {products.map((product) => (

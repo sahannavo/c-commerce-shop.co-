@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { TextReveal } from "@/components/ui/TextReveal";
+import { CountUp } from "@/components/ui/CountUp";
 
 const STATS = [
-  { value: "200+", label: "International Brands" },
-  { value: "2,000+", label: "High-Quality Products" },
-  { value: "30,000+", label: "Happy Customers" },
+  { end: 200, suffix: "+", label: "International Brands" },
+  { end: 2000, suffix: "+", label: "High-Quality Products" },
+  { end: 30000, suffix: "+", label: "Happy Customers" },
 ];
 
 function Sparkle({ className }: { className?: string }) {
@@ -44,15 +46,20 @@ export function HeroSection() {
       <div className="relative z-10 max-w-[1240px] mx-auto px-4 sm:px-6 pt-10 lg:pt-0 grid grid-cols-1 lg:grid-cols-2 items-center gap-8">
         {/* Left Copy */}
         <div className="py-4 lg:py-24 space-y-6 sm:space-y-8">
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-[62px] leading-[1.03] tracking-tight text-black uppercase">
-            FIND CLOTHES THAT MATCHES YOUR STYLE
-          </h1>
+          <TextReveal
+            as="h1"
+            text="FIND CLOTHES THAT MATCHES YOUR STYLE"
+            staggerMs={70}
+            className="font-display text-4xl sm:text-5xl lg:text-[62px] leading-[1.03] tracking-tight text-black uppercase"
+          />
 
-          <p className="text-sm sm:text-base text-black/60 max-w-[545px] leading-relaxed">
-            Browse through our diverse range of meticulously crafted garments,
-            designed to bring out your individuality and cater to your sense of
-            style.
-          </p>
+          <TextReveal
+            as="p"
+            text="Browse through our diverse range of meticulously crafted garments, designed to bring out your individuality and cater to your sense of style."
+            staggerMs={20}
+            delayMs={200}
+            className="text-sm sm:text-base text-black/60 max-w-[545px] leading-relaxed"
+          />
 
           <div>
             <Link
@@ -64,20 +71,20 @@ export function HeroSection() {
           </div>
 
           {/* KPI Stats */}
-          <div className="pt-2 sm:pt-4 flex flex-wrap items-center gap-y-5">
+          <div className="pt-2 sm:pt-4 flex flex-nowrap items-center">
             {STATS.map((stat, idx) => (
               <div
                 key={stat.label}
-                className={`pr-6 sm:pr-8 ${
-                  idx > 0
-                    ? "sm:pl-8 sm:border-l sm:border-black/10"
-                    : ""
-                } ${idx === 1 ? "pl-6 border-l border-black/10" : ""}`}
+                className={`pr-4 sm:pr-6 ${
+                  idx > 0 ? "pl-4 sm:pl-6 border-l border-black/10" : ""
+                }`}
               >
-                <p className="text-2xl sm:text-[38px] font-bold text-black leading-tight">
-                  {stat.value}
+                <p className="text-xl sm:text-3xl xl:text-[36px] font-bold text-black leading-tight tabular-nums whitespace-nowrap">
+                  <CountUp end={stat.end} suffix={stat.suffix} />
                 </p>
-                <p className="text-xs sm:text-sm text-black/60">{stat.label}</p>
+                <p className="text-[11px] sm:text-xs xl:text-sm text-black/60 whitespace-nowrap">
+                  {stat.label}
+                </p>
               </div>
             ))}
           </div>

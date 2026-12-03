@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { TextReveal } from "@/components/ui/TextReveal";
 
 const DRESS_STYLES = [
   {
@@ -32,9 +33,12 @@ export function DressStyleBento() {
   return (
     <section className="max-w-[1240px] mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <div className="bg-surface-muted rounded-[28px] sm:rounded-[40px] px-6 py-10 sm:p-16">
-        <h2 className="font-display text-3xl sm:text-5xl text-center text-black uppercase mb-8 sm:mb-14">
-          BROWSE BY DRESS STYLE
-        </h2>
+        <TextReveal
+          as="h2"
+          text="BROWSE BY DRESS STYLE"
+          staggerMs={65}
+          className="font-display text-3xl sm:text-5xl text-center text-black uppercase mb-8 sm:mb-14"
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
           {DRESS_STYLES.map((style) => (

@@ -8,15 +8,30 @@ const BRANDS = [
 
 export function BrandStrip() {
   return (
-    <section id="brands" className="bg-black py-8 sm:py-10">
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-center sm:justify-between gap-x-8 gap-y-5">
-        {BRANDS.map((brand) => (
-          <span
-            key={brand.name}
-            className={`text-white text-2xl sm:text-3xl lg:text-4xl select-none ${brand.className}`}
+    <section
+      id="brands"
+      className="relative bg-black py-8 sm:py-10 overflow-hidden"
+    >
+      {/* Subtle edge fade */}
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-24 bg-gradient-to-r from-black to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-24 bg-gradient-to-l from-black to-transparent z-10" />
+
+      <div className="flex w-max animate-marquee hover:[animation-play-state:paused]">
+        {[0, 1].map((dupIndex) => (
+          <div
+            key={dupIndex}
+            aria-hidden={dupIndex === 1}
+            className="flex items-center shrink-0 gap-12 sm:gap-20 lg:gap-28 pr-12 sm:pr-20 lg:pr-28"
           >
-            {brand.name}
-          </span>
+            {BRANDS.map((brand) => (
+              <span
+                key={`${dupIndex}-${brand.name}`}
+                className={`text-white text-2xl sm:text-3xl lg:text-4xl select-none whitespace-nowrap transition-opacity hover:opacity-75 ${brand.className}`}
+              >
+                {brand.name}
+              </span>
+            ))}
+          </div>
         ))}
       </div>
     </section>

@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { RatingStars } from "@/components/ui/RatingStars";
+import { TextReveal } from "@/components/ui/TextReveal";
 import type { CustomerReview } from "@/features/catalog/types";
 
 interface CustomerCarouselProps {
@@ -21,9 +22,12 @@ export function CustomerCarousel({ reviews }: CustomerCarouselProps) {
   return (
     <section className="max-w-[1240px] mx-auto px-4 sm:px-6 py-12 sm:py-16">
       <div className="flex items-end justify-between gap-4 mb-8 sm:mb-10">
-        <h2 className="font-display text-3xl sm:text-5xl text-black uppercase leading-tight">
-          OUR HAPPY CUSTOMERS
-        </h2>
+        <TextReveal
+          as="h2"
+          text="OUR HAPPY CUSTOMERS"
+          staggerMs={65}
+          className="font-display text-3xl sm:text-5xl text-black uppercase leading-tight"
+        />
 
         <div className="flex items-center gap-3 shrink-0">
           <button
