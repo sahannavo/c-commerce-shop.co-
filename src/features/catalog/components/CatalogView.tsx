@@ -35,6 +35,7 @@ export function CatalogView({
   const [sortBy, setSortBy] = useState<"popular" | "price-asc" | "price-desc">(
     "popular"
   );
+  const [sortOpen, setSortOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -105,24 +106,59 @@ export function CatalogView({
               Showing 1-{filteredProducts.length} of 100 Products
             </span>
 
-            <div className="hidden sm:flex items-center gap-1.5">
-              <span>Sort by:</span>
+            <div className="hidden sm:flex items-center gap-2">
+              <span className="text-black/60">Sort by:</span>
               <div className="relative">
-                <select
-                  value={sortBy}
-                  onChange={(e) =>
-                    setSortBy(
-                      e.target.value as "popular" | "price-asc" | "price-desc"
-                    )
-                  }
+                <button
+                  type="button"
+                  onClick={() => setSortOpen((o) => !o)}
+                  onBlur={() => setTimeout(() => setSortOpen(false), 150)}
                   aria-label="Sort products"
-                  className="appearance-none bg-transparent pr-5 font-medium text-black focus:outline-none cursor-pointer"
+                  aria-expanded={sortOpen}
+                  className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-1.5 text-sm font-medium text-black hover:border-black/40 transition-colors cursor-pointer"
                 >
-                  <option value="popular">Most Popular</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                </select>
-                <ChevronDown className="w-4 h-4 text-black absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <span>
+                    {sortBy === "popular"
+                      ? "Most Popular"
+                      : sortBy === "price-asc"
+                      ? "Price: Low to High"
+                      : "Price: High to Low"}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-black transition-transform ${
+                      sortOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {sortOpen && (
+                  <div className="absolute right-0 mt-2 w-48 rounded-2xl border border-black/10 bg-white p-1.5 shadow-lg z-30">
+                    {(
+                      [
+                        { value: "popular", label: "Most Popular" },
+                        { value: "price-asc", label: "Price: Low to High" },
+                        { value: "price-desc", label: "Price: High to Low" },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setSortBy(opt.value);
+                          setSortOpen(false);
+                        }}
+                        className={`w-full text-left px-3 py-2 rounded-xl text-sm transition-colors cursor-pointer ${
+                          sortBy === opt.value
+                            ? "bg-black text-white font-medium"
+                            : "text-black/75 hover:bg-black/5 hover:text-black"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 

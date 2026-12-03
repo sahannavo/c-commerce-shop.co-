@@ -65,7 +65,7 @@ export function CheckoutView() {
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link
-            href="/orders"
+            href="/profile"
             className="px-8 py-3.5 rounded-full bg-black text-white text-sm font-medium hover:bg-black/85 transition-colors"
           >
             Track Order

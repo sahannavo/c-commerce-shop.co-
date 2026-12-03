@@ -11,7 +11,9 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const liveProducts = await fetchProducts({ size: 20 });
   const newArrivals = liveProducts.slice(0, 4);
-  const topSelling = liveProducts.slice(4, 8);
+  const topSelling = [...liveProducts]
+    .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+    .slice(0, 4);
 
   return (
     <>
