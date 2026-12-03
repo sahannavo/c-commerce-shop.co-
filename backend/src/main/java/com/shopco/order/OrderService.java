@@ -19,6 +19,7 @@ import static com.shopco.order.OrderDtos.*;
 
 @Service
 @RequiredArgsConstructor
+@SuppressWarnings("null")
 public class OrderService {
 
     private static final BigDecimal DELIVERY_FEE = new BigDecimal("15.00");

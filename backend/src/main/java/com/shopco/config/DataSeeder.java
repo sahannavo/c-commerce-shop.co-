@@ -15,6 +15,7 @@ import java.util.List;
 
 @Component
 @RequiredArgsConstructor
+@SuppressWarnings({"null", "unused"})
 public class DataSeeder implements CommandLineRunner {
 
     private final UserRepository userRepository;

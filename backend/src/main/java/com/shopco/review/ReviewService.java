@@ -16,6 +16,7 @@ import static com.shopco.review.ReviewDtos.*;
 
 @Service
 @RequiredArgsConstructor
+@SuppressWarnings("null")
 public class ReviewService {
 
     private final ReviewRepository reviewRepository;

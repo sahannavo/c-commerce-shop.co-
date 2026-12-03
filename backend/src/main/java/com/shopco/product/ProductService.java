@@ -13,6 +13,7 @@ import static com.shopco.product.ProductDtos.*;
 
 @Service
 @RequiredArgsConstructor
+@SuppressWarnings("null")
 public class ProductService {
 
     private final ProductRepository productRepository;
